@@ -1,0 +1,275 @@
+import React, { useState } from 'react';
+import { Calendar, Plus, Edit2, Trash2, Save, X } from 'lucide-react';
+
+const LinkedInCalendar = () => {
+  const [posts, setPosts] = useState([
+    {
+      id: 1,
+      date: '2025-11-15',
+      type: 'Expertise',
+      theme: 'Tendances sectorielles',
+      format: 'Carrousel',
+      status: 'Planifié',
+      notes: 'Partager les 5 tendances clés de notre industrie'
+    },
+    {
+      id: 2,
+      date: '2025-11-18',
+      type: 'Engagement',
+      theme: 'Question à la communauté',
+      format: 'Texte + Image',
+      status: 'Brouillon',
+      notes: 'Poser une question sur les défis professionnels'
+    }
+  ]);
+
+  const [isAdding, setIsAdding] = useState(false);
+  const [editingId, setEditingId] = useState(null);
+  const [newPost, setNewPost] = useState({
+    date: '',
+    type: '',
+    theme: '',
+    format: '',
+    status: 'Planifié',
+    notes: ''
+  });
+
+  const postTypes = ['Expertise', 'Engagement', 'Storytelling', 'Actualité', 'Conseil', 'Inspiration'];
+  const formats = ['Texte seul', 'Texte + Image', 'Carrousel', 'Vidéo', 'Article', 'Sondage'];
+  const statuses = ['Idée', 'Brouillon', 'Planifié', 'Publié'];
+
+  const handleAdd = () => {
+    if (newPost.date && newPost.type && newPost.theme) {
+      setPosts([...posts, { ...newPost, id: Date.now() }]);
+      setNewPost({ date: '', type: '', theme: '', format: '', status: 'Planifié', notes: '' });
+      setIsAdding(false);
+    }
+  };
+
+  const handleEdit = (id) => {
+    const post = posts.find(p => p.id === id);
+    setNewPost(post);
+    setEditingId(id);
+    setIsAdding(true);
+  };
+
+  const handleUpdate = () => {
+    setPosts(posts.map(p => p.id === editingId ? { ...newPost, id: editingId } : p));
+    setNewPost({ date: '', type: '', theme: '', format: '', status: 'Planifié', notes: '' });
+    setIsAdding(false);
+    setEditingId(null);
+  };
+
+  const handleDelete = (id) => {
+    setPosts(posts.filter(p => p.id !== id));
+  };
+
+  const handleCancel = () => {
+    setIsAdding(false);
+    setEditingId(null);
+    setNewPost({ date: '', type: '', theme: '', format: '', status: 'Planifié', notes: '' });
+  };
+
+  const getStatusColor = (status) => {
+    const colors = {
+      'Idée': 'bg-gray-100 text-gray-700',
+      'Brouillon': 'bg-yellow-100 text-yellow-700',
+      'Planifié': 'bg-blue-100 text-blue-700',
+      'Publié': 'bg-green-100 text-green-700'
+    };
+    return colors[status] || 'bg-gray-100 text-gray-700';
+  };
+
+  const sortedPosts = [...posts].sort((a, b) => new Date(a.date) - new Date(b.date));
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-50 p-6">
+      <div className="max-w-7xl mx-auto">
+        <div className="bg-white rounded-xl shadow-lg p-8">
+          <div className="flex items-center justify-between mb-8">
+            <div className="flex items-center gap-3">
+              <div className="bg-blue-600 p-3 rounded-lg">
+                <Calendar className="text-white" size={32} />
+              </div>
+              <div>
+                <h1 className="text-3xl font-bold text-gray-800">Calendrier Éditorial LinkedIn</h1>
+                <p className="text-gray-600">Planifiez votre stratégie de contenu</p>
+              </div>
+            </div>
+            {!isAdding && (
+              <button
+                onClick={() => setIsAdding(true)}
+                className="flex items-center gap-2 bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition"
+              >
+                <Plus size={20} />
+                Nouveau post
+              </button>
+            )}
+          </div>
+
+          {isAdding && (
+            <div className="bg-blue-50 border-2 border-blue-200 rounded-lg p-6 mb-6">
+              <h3 className="text-lg font-semibold text-gray-800 mb-4">
+                {editingId ? 'Modifier le post' : 'Ajouter un nouveau post'}
+              </h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">Date *</label>
+                  <input
+                    type="date"
+                    value={newPost.date}
+                    onChange={(e) => setNewPost({ ...newPost, date: e.target.value })}
+                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">Type de contenu *</label>
+                  <select
+                    value={newPost.type}
+                    onChange={(e) => setNewPost({ ...newPost, type: e.target.value })}
+                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  >
+                    <option value="">Sélectionner...</option>
+                    {postTypes.map(type => <option key={type} value={type}>{type}</option>)}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">Thème *</label>
+                  <input
+                    type="text"
+                    value={newPost.theme}
+                    onChange={(e) => setNewPost({ ...newPost, theme: e.target.value })}
+                    placeholder="Ex: Leadership, Innovation..."
+                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">Format</label>
+                  <select
+                    value={newPost.format}
+                    onChange={(e) => setNewPost({ ...newPost, format: e.target.value })}
+                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  >
+                    <option value="">Sélectionner...</option>
+                    {formats.map(format => <option key={format} value={format}>{format}</option>)}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">Statut</label>
+                  <select
+                    value={newPost.status}
+                    onChange={(e) => setNewPost({ ...newPost, status: e.target.value })}
+                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  >
+                    {statuses.map(status => <option key={status} value={status}>{status}</option>)}
+                  </select>
+                </div>
+                <div className="md:col-span-2">
+                  <label className="block text-sm font-medium text-gray-700 mb-2">Notes</label>
+                  <textarea
+                    value={newPost.notes}
+                    onChange={(e) => setNewPost({ ...newPost, notes: e.target.value })}
+                    placeholder="Idées, call-to-action, hashtags..."
+                    rows="3"
+                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  />
+                </div>
+              </div>
+              <div className="flex gap-3 mt-4">
+                <button
+                  onClick={editingId ? handleUpdate : handleAdd}
+                  className="flex items-center gap-2 bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition"
+                >
+                  <Save size={18} />
+                  {editingId ? 'Mettre à jour' : 'Ajouter'}
+                </button>
+                <button
+                  onClick={handleCancel}
+                  className="flex items-center gap-2 bg-gray-200 text-gray-700 px-6 py-2 rounded-lg hover:bg-gray-300 transition"
+                >
+                  <X size={18} />
+                  Annuler
+                </button>
+              </div>
+            </div>
+          )}
+
+          <div className="overflow-x-auto">
+            <table className="w-full">
+              <thead>
+                <tr className="border-b-2 border-gray-200">
+                  <th className="text-left py-4 px-4 font-semibold text-gray-700">Date</th>
+                  <th className="text-left py-4 px-4 font-semibold text-gray-700">Type</th>
+                  <th className="text-left py-4 px-4 font-semibold text-gray-700">Thème</th>
+                  <th className="text-left py-4 px-4 font-semibold text-gray-700">Format</th>
+                  <th className="text-left py-4 px-4 font-semibold text-gray-700">Statut</th>
+                  <th className="text-left py-4 px-4 font-semibold text-gray-700">Notes</th>
+                  <th className="text-left py-4 px-4 font-semibold text-gray-700">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {sortedPosts.length === 0 ? (
+                  <tr>
+                    <td colSpan="7" className="text-center py-12 text-gray-500">
+                      Aucun post planifié. Cliquez sur "Nouveau post" pour commencer.
+                    </td>
+                  </tr>
+                ) : (
+                  sortedPosts.map((post) => (
+                    <tr key={post.id} className="border-b border-gray-100 hover:bg-gray-50 transition">
+                      <td className="py-4 px-4 text-gray-800 font-medium">
+                        {new Date(post.date).toLocaleDateString('fr-FR')}
+                      </td>
+                      <td className="py-4 px-4">
+                        <span className="bg-purple-100 text-purple-700 px-3 py-1 rounded-full text-sm font-medium">
+                          {post.type}
+                        </span>
+                      </td>
+                      <td className="py-4 px-4 text-gray-700">{post.theme}</td>
+                      <td className="py-4 px-4 text-gray-600 text-sm">{post.format}</td>
+                      <td className="py-4 px-4">
+                        <span className={`px-3 py-1 rounded-full text-sm font-medium ${getStatusColor(post.status)}`}>
+                          {post.status}
+                        </span>
+                      </td>
+                      <td className="py-4 px-4 text-gray-600 text-sm max-w-xs truncate">{post.notes}</td>
+                      <td className="py-4 px-4">
+                        <div className="flex gap-2">
+                          <button
+                            onClick={() => handleEdit(post.id)}
+                            className="text-blue-600 hover:text-blue-800 transition"
+                          >
+                            <Edit2 size={18} />
+                          </button>
+                          <button
+                            onClick={() => handleDelete(post.id)}
+                            className="text-red-600 hover:text-red-800 transition"
+                          >
+                            <Trash2 size={18} />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+
+          <div className="mt-8 bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg p-6">
+            <h3 className="font-semibold text-gray-800 mb-3">💡 Conseils pour votre calendrier LinkedIn</h3>
+            <ul className="space-y-2 text-sm text-gray-700">
+              <li><strong>Fréquence :</strong> Publiez 3 à 5 fois par semaine pour maintenir l'engagement</li>
+              <li><strong>Variété :</strong> Alternez les types de contenu (expertise, storytelling, engagement)</li>
+              <li><strong>Timing :</strong> Privilégiez les horaires 8h-9h, 12h-13h et 17h-18h en semaine</li>
+              <li><strong>Hashtags :</strong> Utilisez 3 à 5 hashtags pertinents par publication</li>
+              <li><strong>Engagement :</strong> Réservez du temps pour commenter et interagir avec votre réseau</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default LinkedInCalendar;
